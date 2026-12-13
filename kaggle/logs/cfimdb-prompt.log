@@ -1,0 +1,53 @@
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+args: {'train': 'data/cfimdb-train.txt', 'dev': 'data/cfimdb-dev.txt', 'test': 'data/cfimdb-test.txt', 'label_names': 'data/cfimdb-label-mapping.json', 'pretrained_model_path': 'stories42M.pt', 'max_sentence_len': None, 'seed': 1337, 'epochs': 5, 'option': 'prompt', 'use_gpu': True, 'generated_sentence_low_temp_out': 'generated-sentence-temp-0.txt', 'generated_sentence_high_temp_out': 'generated-sentence-temp-1.txt', 'dev_out': 'cfimdb-dev-prompting-output.txt', 'test_out': 'cfimdb-test-prompting-output.txt', 'batch_size': 10, 'hidden_dropout_prob': 0.3, 'lr': 2e-05}
+load 1707 data from data/cfimdb-train.txt
+load 245 data from data/cfimdb-dev.txt
+load 488 data from data/cfimdb-test.txt
+
+eval:   0%|          | 0/25 [00:00<?, ?it/s]
+eval:   4%|▍         | 1/25 [00:00<00:08,  2.78it/s]
+eval:   8%|▊         | 2/25 [00:00<00:05,  4.40it/s]
+eval:  16%|█▌        | 4/25 [00:00<00:02,  7.31it/s]
+eval:  24%|██▍       | 6/25 [00:00<00:02,  8.28it/s]
+eval:  32%|███▏      | 8/25 [00:01<00:01,  8.85it/s]
+eval:  36%|███▌      | 9/25 [00:01<00:01,  9.04it/s]
+eval:  44%|████▍     | 11/25 [00:01<00:01, 10.35it/s]
+eval:  52%|█████▏    | 13/25 [00:01<00:01, 11.22it/s]
+eval:  60%|██████    | 15/25 [00:01<00:00, 10.46it/s]
+eval:  68%|██████▊   | 17/25 [00:01<00:00, 10.46it/s]
+eval:  76%|███████▌  | 19/25 [00:02<00:00, 11.33it/s]
+eval:  84%|████████▍ | 21/25 [00:02<00:00, 10.79it/s]
+eval:  92%|█████████▏| 23/25 [00:02<00:00, 10.20it/s]
+eval: 100%|██████████| 25/25 [00:02<00:00, 10.90it/s]
+eval: 100%|██████████| 25/25 [00:02<00:00,  9.60it/s]
+
+eval:   0%|          | 0/49 [00:00<?, ?it/s]
+eval:   4%|▍         | 2/49 [00:00<00:04, 11.22it/s]
+eval:   8%|▊         | 4/49 [00:00<00:03, 11.64it/s]
+eval:  12%|█▏        | 6/49 [00:00<00:04, 10.53it/s]
+eval:  16%|█▋        | 8/49 [00:00<00:03, 11.23it/s]
+eval:  20%|██        | 10/49 [00:00<00:03, 10.94it/s]
+eval:  24%|██▍       | 12/49 [00:01<00:03, 11.08it/s]
+eval:  29%|██▊       | 14/49 [00:01<00:03, 10.57it/s]
+eval:  33%|███▎      | 16/49 [00:01<00:03, 10.89it/s]
+eval:  37%|███▋      | 18/49 [00:01<00:02, 10.35it/s]
+eval:  41%|████      | 20/49 [00:01<00:02, 10.98it/s]
+eval:  45%|████▍     | 22/49 [00:02<00:02, 10.84it/s]
+eval:  49%|████▉     | 24/49 [00:02<00:02, 10.74it/s]
+eval:  53%|█████▎    | 26/49 [00:02<00:02, 10.84it/s]
+eval:  57%|█████▋    | 28/49 [00:02<00:02, 10.20it/s]
+eval:  61%|██████    | 30/49 [00:02<00:01, 10.22it/s]
+eval:  65%|██████▌   | 32/49 [00:03<00:01,  9.82it/s]
+eval:  67%|██████▋   | 33/49 [00:03<00:01,  9.79it/s]
+eval:  71%|███████▏  | 35/49 [00:03<00:01, 10.54it/s]
+eval:  76%|███████▌  | 37/49 [00:03<00:01, 10.77it/s]
+eval:  80%|███████▉  | 39/49 [00:03<00:00, 10.65it/s]
+eval:  84%|████████▎ | 41/49 [00:03<00:00, 11.29it/s]
+eval:  88%|████████▊ | 43/49 [00:03<00:00, 11.33it/s]
+eval:  92%|█████████▏| 45/49 [00:04<00:00, 11.95it/s]
+eval:  96%|█████████▌| 47/49 [00:04<00:00, 11.34it/s]
+eval: 100%|██████████| 49/49 [00:04<00:00, 11.06it/s]
+eval: 100%|██████████| 49/49 [00:04<00:00, 10.81it/s]
+dev acc :: 0.502
+test acc :: 0.213

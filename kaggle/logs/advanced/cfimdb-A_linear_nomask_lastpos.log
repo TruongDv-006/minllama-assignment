@@ -1,0 +1,36 @@
+$ python advanced.py --task cfimdb --mode finetune --head linear --pool last_pos --seed 1337 --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/cfimdb-A_linear_nomask_lastpos-1337
+args: {'task': 'cfimdb', 'mode': 'finetune', 'pretrained_model_path': 'stories42M.pt', 'seed': 1337, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'linear', 'pool': 'last_pos', 'causal': False, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/cfimdb-A_linear_nomask_lastpos-1337', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[finetune seed 1337] epoch 0: loss 0.986 dev 0.502 (56s)
+[finetune seed 1337] epoch 1: loss 0.789 dev 0.502 (55s)
+[finetune seed 1337] epoch 2: loss 0.765 dev 0.518 (56s)
+[finetune seed 1337] epoch 3: loss 0.717 dev 0.649 (55s)
+[finetune seed 1337] epoch 4: loss 0.577 dev 0.833 (55s)
+[finetune seed 1337] final: dev 0.833 test 0.541 (alpha 1.0)
+wrote cfimdb-{dev,test}-advanced-output.txt
+
+$ python advanced.py --task cfimdb --mode finetune --head linear --pool last_pos --seed 1 --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/cfimdb-A_linear_nomask_lastpos-1
+args: {'task': 'cfimdb', 'mode': 'finetune', 'pretrained_model_path': 'stories42M.pt', 'seed': 1, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'linear', 'pool': 'last_pos', 'causal': False, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/cfimdb-A_linear_nomask_lastpos-1', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[finetune seed 1] epoch 0: loss 1.088 dev 0.514 (56s)
+[finetune seed 1] epoch 1: loss 0.820 dev 0.531 (55s)
+[finetune seed 1] epoch 2: loss 0.651 dev 0.849 (55s)
+[finetune seed 1] epoch 3: loss 0.377 dev 0.886 (55s)
+[finetune seed 1] epoch 4: loss 0.196 dev 0.898 (55s)
+[finetune seed 1] final: dev 0.898 test 0.494 (alpha 1.0)
+wrote cfimdb-{dev,test}-advanced-output.txt
+
+$ python advanced.py --task cfimdb --mode finetune --head linear --pool last_pos --seed 2 --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/cfimdb-A_linear_nomask_lastpos-2
+args: {'task': 'cfimdb', 'mode': 'finetune', 'pretrained_model_path': 'stories42M.pt', 'seed': 2, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'linear', 'pool': 'last_pos', 'causal': False, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/cfimdb-A_linear_nomask_lastpos-2', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[finetune seed 2] epoch 0: loss 0.997 dev 0.506 (56s)
+[finetune seed 2] epoch 1: loss 0.797 dev 0.502 (56s)
+[finetune seed 2] epoch 2: loss 0.689 dev 0.767 (55s)
+[finetune seed 2] epoch 3: loss 0.417 dev 0.841 (55s)
+[finetune seed 2] epoch 4: loss 0.295 dev 0.878 (55s)
+[finetune seed 2] final: dev 0.878 test 0.418 (alpha 1.0)
+wrote cfimdb-{dev,test}-advanced-output.txt
+

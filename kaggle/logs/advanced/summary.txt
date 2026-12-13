@@ -1,0 +1,20 @@
+sst A_linear_nomask_lastpos: n=3 dev_ft 0.410 (0.006) test_ft 0.426 (0.003) | final dev 0.410 (0.006) test 0.426 (0.003)
+sst B_linear_causal_lastreal: n=3 dev_ft 0.401 (0.004) test_ft 0.413 (0.018) | final dev 0.401 (0.004) test 0.413 (0.018)
+sst C_prompt_causal_lastreal_wise: n=3 dev_ft 0.417 (0.011) test_ft 0.416 (0.007) | final dev 0.423 (0.008) test 0.418 (0.006) | alphas [0.8, 0.9, 0.9]
+BEST sst: C_prompt_causal_lastreal_wise
+cfimdb A_linear_nomask_lastpos: n=3 dev_ft 0.869 (0.027) test_ft 0.484 (0.051) | final dev 0.869 (0.027) test 0.484 (0.051)
+cfimdb B_linear_causal_lastreal: n=3 dev_ft 0.932 (0.002) test_ft 0.491 (0.025) | final dev 0.932 (0.002) test 0.491 (0.025)
+cfimdb C_prompt_causal_lastreal_wise: n=3 dev_ft 0.929 (0.008) test_ft 0.522 (0.010) | final dev 0.933 (0.004) test 0.527 (0.003) | alphas [0.7, 1.0, 1.0]
+BEST cfimdb: C_prompt_causal_lastreal_wise
+sst zeroshot original (no mask, pos -1, trailing space): dev 0.213 test 0.224
+sst zeroshot + causal mask: dev 0.156 test 0.148
+sst zeroshot + causal mask + last real token: dev 0.157 test 0.153
+sst zeroshot + causal mask + last real token + no trailing space: dev 0.255 test 0.289
+sst zeroshot + contextual calibration (content-free inputs): dev 0.241 test 0.211
+sst zeroshot + batch calibration (unlabeled eval inputs): dev 0.252 test 0.267
+cfimdb zeroshot original (no mask, pos -1, trailing space): dev 0.502 test 0.213
+cfimdb zeroshot + causal mask: dev 0.490 test 0.379
+cfimdb zeroshot + causal mask + last real token: dev 0.571 test 0.238
+cfimdb zeroshot + causal mask + last real token + no trailing space: dev 0.539 test 0.934
+cfimdb zeroshot + contextual calibration (content-free inputs): dev 0.502 test 0.994
+cfimdb zeroshot + batch calibration (unlabeled eval inputs): dev 0.620 test 0.574

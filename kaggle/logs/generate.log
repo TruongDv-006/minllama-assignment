@@ -1,0 +1,14 @@
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+args: {'train': 'data/cfimdb-train.txt', 'dev': 'data/cfimdb-dev.txt', 'test': 'data/cfimdb-test.txt', 'label_names': 'data/cfimdb-label-mapping.json', 'pretrained_model_path': 'stories42M.pt', 'max_sentence_len': None, 'seed': 1337, 'epochs': 5, 'option': 'generate', 'use_gpu': True, 'generated_sentence_low_temp_out': 'generated-sentence-temp-0.txt', 'generated_sentence_high_temp_out': 'generated-sentence-temp-1.txt', 'dev_out': 'cfimdb-dev-prompting-output.txt', 'test_out': 'cfimdb-test-prompting-output.txt', 'batch_size': 8, 'hidden_dropout_prob': 0.3, 'lr': 2e-05}
+load model from stories42M.pt
+Temperature is 0.0
+I have wanted to see this thriller for a while, and it didn't disappoint. Keanu Reeves, playing the hero John Wick, is this day. He was playing with his toy car, driving it around the living room. Suddenly, he heard a loud crash. He had broken the car and was very sad.
+John was angry and he shouted at his little brother. He was only three years old and he was only three. He was only three years old. He was very ups
+---------------
+Wrote generated sentence to generated-sentence-temp-0.txt.
+load model from stories42M.pt
+Temperature is 1.0
+I have wanted to see this thriller for a while, and it didn't disappoint. Keanu Reeves, playing the hero John Wick, is he. One day, he was careless, chasing a rabb one. He ran into a dark forest for danger. Suddenly, a wicked witch appeared. She did a spell - a wave of mist and flew away. John and anxiously searched, but he was never seen again. Once upon a time, there was a pupil who
+---------------
+Wrote generated sentence to generated-sentence-temp-1.txt.

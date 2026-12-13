@@ -1,0 +1,225 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.8in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+
+\title{\vspace{-2.2em}Min-Llama: Advanced Implementation Report}
+\author{}
+\date{\vspace{-3.5em}}
+
+\begin{document}
+\maketitle
+
+All numbers are accuracies. Finetuning results are \textbf{mean (std) over 3 seeds} (1337, 1, 2), with the
+same hyper-parameters as the reference commands (5 epochs, lr 2e-5, batch 80 for SST / 10 for CFIMDB,
+our own AdamW). The CFIMDB test file has placeholder labels, so CFIMDB test accuracy is meaningless and is
+not reported. All runs were on one Kaggle T4 GPU. Code: \code{advanced.py}. Kaggle driver:
+\code{kaggle/advanced/run\_advanced.py}. Logs: \code{kaggle/logs/advanced/} and \code{kaggle/logs/sst\_round2/}.
+
+\section{Two problems in the baseline pipeline}
+
+\begin{enumerate}
+  \item \textbf{No attention mask.} The reference attention (the one that produced \code{sanity\_check.data}) has no mask.
+  Every position attends to future tokens, which the causal LM never saw during pretraining.
+  We checked this directly: in \code{sanity\_check.data}, the two sequences begin with the same token but have
+  different hidden states at position 0. That can only happen without a causal mask.
+  \item \textbf{Reading the prediction at a padding position.} Batches are right-padded. Both the zero-shot and the
+  finetuning classifiers read position \code{-1}, which is a \code{<pad>} token for every sequence shorter than the
+  longest one in its batch. The zero-shot prompt also ends in a trailing space (\code{"This movie is "}).
+  The tokenizer turns it into a lone SentencePiece space token (U+2581), so the label word is predicted in an
+  unnatural context.
+\end{enumerate}
+We made the mask switchable via \code{config.use\_causal\_mask} (helper \code{set\_causal}), so the required
+outputs and
+\code{sanity\_check.py} are unchanged.
+
+\section{Zero-shot prompting: more principled inference}
+
+The labels are scored as $\log P(\text{label word}\mid\text{prompt})$, renormalised over the label set, and read at the
+\textbf{last real token}. On top of that we test two calibrations:
+\begin{itemize}
+  \item \textbf{Contextual calibration} (Zhao et al., 2021): divide by the label distribution of the content-free
+  inputs \code{N/A}, \code{""} and \code{[MASK]}.
+  \item \textbf{Batch calibration} (Zhou et al., 2023): divide by the mean label distribution over the unlabeled
+  inputs of the split being evaluated.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Zero-shot variant (dev accuracy) & SST & CFIMDB \\
+\midrule
+Original \code{run\_llama.py -{}-option prompt} (reproduced exactly) & 0.213 & 0.502 \\
+\quad + causal mask & 0.156 & 0.490 \\
+\quad + read the last \emph{real} token & 0.157 & 0.571 \\
+\quad + no trailing-space token & \best{0.255} (test 0.289) & 0.539 \\
+\qquad + contextual calibration & 0.241 & 0.502 \\
+\qquad + batch calibration & 0.252 & \best{0.620} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fixing the inference raises SST from 0.213 to 0.255 (test: 0.224 to 0.289). With batch calibration,
+CFIMDB rises from 0.502 to 0.620. The individual fixes only help in combination: masking without moving
+the read-out position makes things worse, because a pad token then sees only a prefix.
+The model was pretrained only on children's stories, so zero-shot SST stays near the majority-class rate
+(0.262 dev / 0.286 test). This is the motivation for the finetuning methods below.
+
+\section{Finetuning}
+
+\begin{itemize}
+  \item \textbf{A, baseline.} Linear head on position $-1$, no mask. This reproduces \code{-{}-option finetune}.
+  \item \textbf{B, causal mask + last real token.} Same linear head and hyper-parameters, with a correct
+  causal-LM representation of the whole sentence.
+  \item \textbf{C, prompt-based finetuning + WiSE-FT.}
+  \begin{itemize}
+    \item The input is wrapped in the zero-shot prompt.
+    \item The classifier is $h W_v^\top + b$, where $W_v$ is \textbf{initialised from the LM-head rows of the label
+    words} (Gao et al., 2021, LM-BFF).
+    \item At initialisation this model \emph{is} the zero-shot classifier: we verified the logits are identical.
+    Finetuning therefore starts from the pretrained knowledge, not from a random head.
+    \item After finetuning we apply \textbf{WiSE-FT} (Wortsman et al., 2022):
+    $\theta = (1-\alpha)\,\theta_{\text{zero-shot}} + \alpha\,\theta_{\text{finetuned}}$, with $\alpha \in \{0, 0.1, \dots, 1\}$ chosen on dev.
+  \end{itemize}
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Finetuning (3 seeds) & SST dev & SST test & CFIMDB dev \\
+\midrule
+Reference implementation (10 seeds) & 0.414 (0.014) & 0.418 (0.017) & 0.800 (0.115) \\
+A: baseline (ours) & 0.410 (0.006) & \best{0.426} (0.003) & 0.869 (0.027) \\
+B: causal mask + last real token & 0.401 (0.004) & 0.413 (0.018) & 0.932 (0.002) \\
+C: prompt-based FT, before WiSE-FT & 0.417 (0.011) & 0.416 (0.007) & 0.929 (0.008) \\
+\best{C: prompt-based FT + WiSE-FT} & \best{0.423} (0.008) & 0.418 (0.006) & \best{0.933} (0.004) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Findings.}
+\begin{itemize}
+  \item \textbf{CFIMDB: large and very stable gain.} Dev accuracy rises from $0.869 \pm 0.027$ (ours) and
+  $0.800 \pm 0.115$ (reference) to $\mathbf{0.933 \pm 0.004}$.
+  \begin{itemize}
+    \item With the baseline, dev accuracy is stuck at about 0.50 for the first 2--3 epochs. The classifier only
+    sees the pad position, so it has to learn to route information to it through unmasked attention.
+    \item With the fixes, CFIMDB reaches 0.91--0.94 \textbf{after the first epoch}.
+    \item The variance across seeds drops by an order of magnitude, compared with both our baseline and the reference.
+  \end{itemize}
+  \item \textbf{SST: small dev gain, no test gain.} Method C improves dev from 0.410 to 0.423 (+1.3 points). Test is
+  essentially unchanged: 0.418 vs.\ 0.426 for our baseline and 0.418 for the reference.
+  \begin{itemize}
+    \item With the causal mask, SST converges in 1--2 epochs and then overfits: training loss reaches 0.09
+    while dev accuracy falls in the last epoch.
+    \item The fixed 5-epoch, lr 2e-5 schedule is therefore too aggressive once the representation is right.
+    \item WiSE-FT recovers part of this, with chosen $\alpha = 0.8$--$0.9$.
+  \end{itemize}
+  \item \textbf{Prompt-based initialisation} gives the best first-epoch accuracy on SST: 0.40 on average, against
+  0.27 for A and 0.35 for B.
+\end{itemize}
+
+\section{Regularising SST finetuning (round 2)}
+
+Method C overfits SST, so we compared three remedies on top of it. All use 3 seeds and WiSE-FT:
+\begin{itemize}
+  \item \textbf{D, lower learning rate:} lr 1e-5.
+  \item \textbf{E, transformer dropout + R-Drop} (Liang et al., 2021):
+  \begin{itemize}
+    \item We turn on dropout 0.1 inside the transformer. The checkpoint was trained with dropout 0.0.
+    \item Each batch goes through the model twice, and we add a symmetric KL term (weight 1.0) between the two
+    predictive distributions.
+  \end{itemize}
+  \item \textbf{F, LoRA} (Hu et al., 2021):
+  \begin{itemize}
+    \item We freeze the backbone and add rank-16 adapters to every attention and FFN projection.
+    \item Together with the label head this trains about 1.25M parameters instead of 41.7M; lr 5e-4.
+  \end{itemize}
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+SST finetuning (3 seeds) & dev & test \\
+\midrule
+Reference implementation (10 seeds) & 0.414 (0.014) & 0.418 (0.017) \\
+A: baseline (ours) & 0.410 (0.006) & 0.426 (0.003) \\
+C: prompt-based FT + WiSE-FT & 0.423 (0.008) & 0.418 (0.006) \\
+D: C with lr 1e-5 & 0.419 (0.003) & 0.434 (0.002) \\
+\best{E: C + dropout 0.1 + R-Drop} & \best{0.451 (0.002)} & \best{0.466 (0.010)} \\
+F: C with LoRA $r=16$ & 0.418 (0.004) & 0.427 (0.008) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{R-Drop is clearly the best fix.} Compared with the reference it adds \textbf{+3.7 points on dev and
++4.8 points on test}, with lower variance.
+\begin{itemize}
+  \item Unlike C, its dev accuracy keeps rising through epoch 4: $0.35 \to 0.39 \to 0.42 \to 0.44 \to 0.45$.
+  So the consistency regulariser turns the fast over-fitting into steady learning.
+  \item A lower learning rate (D) and LoRA (F) only stabilise the result. They do not raise its level.
+  \item Cost: R-Drop doubles the forward and backward passes (84\,s/epoch vs.\ 44\,s/epoch on a T4).
+  \item We did not re-run CFIMDB with R-Drop. CFIMDB is already at 0.933 dev with C.
+\end{itemize}
+
+\section{Submitted outputs}
+
+Each \code{*-advanced-output.txt} comes from the best configuration on \textbf{mean dev accuracy} for its dataset,
+using seed 1337:
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llcc}
+\toprule
+Dataset & Configuration & dev & test \\
+\midrule
+SST & E (prompt-based FT + R-Drop + WiSE-FT) & 0.451 & 0.453 \\
+CFIMDB & C (prompt-based FT + WiSE-FT) & 0.931 & n/a (placeholder labels) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How to reproduce}
+
+{\footnotesize
+\begin{verbatim}
+python advanced.py --task sst    --mode zeroshot --use_gpu
+python advanced.py --task cfimdb --mode zeroshot --use_gpu
+python advanced.py --task sst    --mode finetune --head prompt --causal --wise \
+       --llama_dropout 0.1 --rdrop 1.0 --use_gpu --write_outputs
+python advanced.py --task cfimdb --mode finetune --head prompt --causal --wise \
+       --use_gpu --write_outputs
+# ablations: A: --head linear --pool last_pos | B: --head linear --causal
+#            C: --head prompt --causal --wise | D: C + --lr 1e-5
+#            F: C + --lora_r 16 --lora_alpha 32 --lr 5e-4 | any: --seed N
+\end{verbatim}
+}
+
+\section*{References}
+{\small
+\begin{itemize}[label={}, leftmargin=0pt]
+  \item Hu et al. (2021). \emph{LoRA: Low-Rank Adaptation of Large Language Models}.
+  \item Liang et al. (2021). \emph{R-Drop: Regularized Dropout for Neural Networks}.
+  \item Gao, Fisch \& Chen (2021). \emph{Making Pre-trained Language Models Better Few-shot Learners} (LM-BFF).
+  \item Wortsman et al. (2022). \emph{Robust fine-tuning of zero-shot models} (WiSE-FT).
+  \item Zhao et al. (2021). \emph{Calibrate Before Use: Improving Few-Shot Performance of Language Models}.
+  \item Zhou et al. (2023). \emph{Batch Calibration: Rethinking Calibration for In-Context Learning and Prompt Engineering}.
+\end{itemize}
+}
+
+\end{document}

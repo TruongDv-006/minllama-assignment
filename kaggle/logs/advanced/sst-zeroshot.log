@@ -1,0 +1,12 @@
+$ python advanced.py --task sst --mode zeroshot --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/sst-zeroshot
+args: {'task': 'sst', 'mode': 'zeroshot', 'pretrained_model_path': 'stories42M.pt', 'seed': 1337, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'prompt', 'pool': 'last_real', 'causal': False, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/sst-zeroshot', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[zeroshot] original (no mask, pos -1, trailing space): dev 0.213 test 0.224
+[zeroshot] + causal mask: dev 0.156 test 0.148
+[zeroshot] + causal mask + last real token: dev 0.157 test 0.153
+[zeroshot] + causal mask + last real token + no trailing space: dev 0.255 test 0.289
+[zeroshot] + contextual calibration (content-free inputs): dev 0.241 test 0.211
+[zeroshot] + batch calibration (unlabeled eval inputs): dev 0.252 test 0.267
+wrote sst-{dev,test}-advanced-output.txt
+

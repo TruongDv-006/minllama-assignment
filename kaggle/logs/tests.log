@@ -1,0 +1,9 @@
+/kaggle/working/minllama/sanity_check.py:8: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  sanity_data = torch.load("./sanity_check.data")
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+Your Llama implementation is correct!
+/kaggle/working/minllama/rope_test.py:32: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  ref_query_rope_embedding, ref_key_rope_embedding = torch.load("./rotary_embedding_actual.data")
+Rotary embedding test passed!
+Optimizer test passed!

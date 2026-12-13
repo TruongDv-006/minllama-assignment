@@ -1,0 +1,36 @@
+$ python advanced.py --task cfimdb --mode finetune --head linear --pool last_real --causal --seed 1337 --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/cfimdb-B_linear_causal_lastreal-1337
+args: {'task': 'cfimdb', 'mode': 'finetune', 'pretrained_model_path': 'stories42M.pt', 'seed': 1337, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'linear', 'pool': 'last_real', 'causal': True, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/cfimdb-B_linear_causal_lastreal-1337', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[finetune seed 1337] epoch 0: loss 0.879 dev 0.910 (55s)
+[finetune seed 1337] epoch 1: loss 0.176 dev 0.882 (55s)
+[finetune seed 1337] epoch 2: loss 0.040 dev 0.922 (56s)
+[finetune seed 1337] epoch 3: loss 0.012 dev 0.931 (55s)
+[finetune seed 1337] epoch 4: loss 0.013 dev 0.906 (54s)
+[finetune seed 1337] final: dev 0.931 test 0.486 (alpha 1.0)
+wrote cfimdb-{dev,test}-advanced-output.txt
+
+$ python advanced.py --task cfimdb --mode finetune --head linear --pool last_real --causal --seed 1 --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/cfimdb-B_linear_causal_lastreal-1
+args: {'task': 'cfimdb', 'mode': 'finetune', 'pretrained_model_path': 'stories42M.pt', 'seed': 1, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'linear', 'pool': 'last_real', 'causal': True, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/cfimdb-B_linear_causal_lastreal-1', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[finetune seed 1] epoch 0: loss 0.886 dev 0.931 (55s)
+[finetune seed 1] epoch 1: loss 0.165 dev 0.890 (55s)
+[finetune seed 1] epoch 2: loss 0.082 dev 0.922 (54s)
+[finetune seed 1] epoch 3: loss 0.035 dev 0.910 (55s)
+[finetune seed 1] epoch 4: loss 0.010 dev 0.906 (54s)
+[finetune seed 1] final: dev 0.931 test 0.463 (alpha 1.0)
+wrote cfimdb-{dev,test}-advanced-output.txt
+
+$ python advanced.py --task cfimdb --mode finetune --head linear --pool last_real --causal --seed 2 --use_gpu --results_json /kaggle/working/outputs/results.jsonl --write_outputs --out_dir runs/cfimdb-B_linear_causal_lastreal-2
+args: {'task': 'cfimdb', 'mode': 'finetune', 'pretrained_model_path': 'stories42M.pt', 'seed': 2, 'epochs': 5, 'lr': 2e-05, 'batch_size': None, 'hidden_dropout_prob': 0.3, 'head': 'linear', 'pool': 'last_real', 'causal': True, 'wise': False, 'zeroshot_variant': '+ batch calibration (unlabeled eval inputs)', 'write_outputs': True, 'out_dir': 'runs/cfimdb-B_linear_causal_lastreal-2', 'results_json': '/kaggle/working/outputs/results.jsonl', 'limit': None, 'use_gpu': True}
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+[finetune seed 2] epoch 0: loss 0.834 dev 0.906 (55s)
+[finetune seed 2] epoch 1: loss 0.172 dev 0.898 (55s)
+[finetune seed 2] epoch 2: loss 0.060 dev 0.914 (55s)
+[finetune seed 2] epoch 3: loss 0.018 dev 0.935 (54s)
+[finetune seed 2] epoch 4: loss 0.006 dev 0.922 (55s)
+[finetune seed 2] final: dev 0.935 test 0.525 (alpha 1.0)
+wrote cfimdb-{dev,test}-advanced-output.txt
+

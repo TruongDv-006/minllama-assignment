@@ -1,0 +1,58 @@
+/kaggle/working/minllama/llama.py:324: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  checkpoint_dict = torch.load(checkpoint, map_location=device)
+args: {'train': 'data/sst-train.txt', 'dev': 'data/sst-dev.txt', 'test': 'data/sst-test.txt', 'label_names': 'data/sst-label-mapping.json', 'pretrained_model_path': 'stories42M.pt', 'max_sentence_len': None, 'seed': 1337, 'epochs': 5, 'option': 'prompt', 'use_gpu': True, 'generated_sentence_low_temp_out': 'generated-sentence-temp-0.txt', 'generated_sentence_high_temp_out': 'generated-sentence-temp-1.txt', 'dev_out': 'sst-dev-prompting-output.txt', 'test_out': 'sst-test-prompting-output.txt', 'batch_size': 10, 'hidden_dropout_prob': 0.3, 'lr': 2e-05}
+load 8544 data from data/sst-train.txt
+load 1101 data from data/sst-dev.txt
+load 2210 data from data/sst-test.txt
+
+eval:   0%|          | 0/111 [00:00<?, ?it/s]
+eval:   1%|          | 1/111 [00:00<00:28,  3.81it/s]
+eval:   5%|▌         | 6/111 [00:00<00:05, 18.70it/s]
+eval:  10%|▉         | 11/111 [00:00<00:03, 26.74it/s]
+eval:  16%|█▌        | 18/111 [00:00<00:02, 38.96it/s]
+eval:  23%|██▎       | 26/111 [00:00<00:01, 49.64it/s]
+eval:  31%|███       | 34/111 [00:00<00:01, 56.33it/s]
+eval:  37%|███▋      | 41/111 [00:00<00:01, 59.57it/s]
+eval:  44%|████▍     | 49/111 [00:01<00:00, 63.58it/s]
+eval:  51%|█████▏    | 57/111 [00:01<00:00, 66.06it/s]
+eval:  58%|█████▊    | 64/111 [00:01<00:00, 66.64it/s]
+eval:  65%|██████▍   | 72/111 [00:01<00:00, 68.18it/s]
+eval:  71%|███████   | 79/111 [00:01<00:00, 67.41it/s]
+eval:  77%|███████▋  | 86/111 [00:01<00:00, 67.51it/s]
+eval:  84%|████████▍ | 93/111 [00:01<00:00, 67.88it/s]
+eval:  90%|█████████ | 100/111 [00:01<00:00, 68.39it/s]
+eval:  96%|█████████▋| 107/111 [00:01<00:00, 67.91it/s]
+eval: 100%|██████████| 111/111 [00:01<00:00, 56.32it/s]
+
+eval:   0%|          | 0/221 [00:00<?, ?it/s]
+eval:   4%|▎         | 8/221 [00:00<00:02, 72.01it/s]
+eval:   7%|▋         | 16/221 [00:00<00:03, 68.02it/s]
+eval:  10%|█         | 23/221 [00:00<00:02, 67.70it/s]
+eval:  14%|█▎        | 30/221 [00:00<00:02, 67.09it/s]
+eval:  17%|█▋        | 37/221 [00:00<00:02, 67.92it/s]
+eval:  20%|██        | 45/221 [00:00<00:02, 68.98it/s]
+eval:  24%|██▎       | 52/221 [00:00<00:02, 68.81it/s]
+eval:  27%|██▋       | 60/221 [00:00<00:02, 69.62it/s]
+eval:  31%|███       | 68/221 [00:00<00:02, 70.10it/s]
+eval:  34%|███▍      | 76/221 [00:01<00:02, 70.26it/s]
+eval:  38%|███▊      | 84/221 [00:01<00:01, 69.88it/s]
+eval:  42%|████▏     | 92/221 [00:01<00:01, 70.61it/s]
+eval:  45%|████▌     | 100/221 [00:01<00:01, 69.82it/s]
+eval:  48%|████▊     | 107/221 [00:01<00:01, 68.57it/s]
+eval:  52%|█████▏    | 115/221 [00:01<00:01, 70.42it/s]
+eval:  56%|█████▌    | 123/221 [00:01<00:01, 70.15it/s]
+eval:  59%|█████▉    | 131/221 [00:01<00:01, 70.69it/s]
+eval:  63%|██████▎   | 139/221 [00:01<00:01, 69.77it/s]
+eval:  66%|██████▌   | 146/221 [00:02<00:01, 69.08it/s]
+eval:  69%|██████▉   | 153/221 [00:02<00:01, 66.77it/s]
+eval:  73%|███████▎  | 161/221 [00:02<00:00, 67.64it/s]
+eval:  76%|███████▌  | 168/221 [00:02<00:00, 67.71it/s]
+eval:  80%|███████▉  | 176/221 [00:02<00:00, 69.09it/s]
+eval:  83%|████████▎ | 184/221 [00:02<00:00, 70.82it/s]
+eval:  87%|████████▋ | 192/221 [00:02<00:00, 69.05it/s]
+eval:  90%|█████████ | 199/221 [00:02<00:00, 68.90it/s]
+eval:  94%|█████████▎| 207/221 [00:02<00:00, 69.86it/s]
+eval:  97%|█████████▋| 215/221 [00:03<00:00, 70.78it/s]
+eval: 100%|██████████| 221/221 [00:03<00:00, 69.28it/s]
+dev acc :: 0.213
+test acc :: 0.224
